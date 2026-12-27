@@ -1,3 +1,4 @@
+/** @param {HTMLElement} node */
 export function reveal(node, { delay = 0, duration = 1000, y = 30 } = {}) {
     node.style.opacity = '0';
     node.style.transform = `translateY(${y}px)`;

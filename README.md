@@ -1,24 +1,22 @@
 # Prime Water
 
-Prime Water is a modern, high-conversion B2B/B2C platform built with SvelteKit and Tailwind CSS. 
+![SvelteKit](https://img.shields.io/badge/SvelteKit-ff3e00?logo=svelte&logoColor=white) ![Tailwind](https://img.shields.io/badge/Tailwind-0f172a?logo=tailwindcss) ![Bun](https://img.shields.io/badge/Bun-141414?logo=bun)
 
-## Features
-- **Nano Banao AI Studio:** A sophisticated, component-driven UI for users to upload their brand logos and configure custom water bottle labels.
-- **Premium Design:** "The Clean Slate" aesthetic focusing on high contrast, crisp typography, and stunning glassmorphic UI elements.
-- **Smooth Animations:** Native IntersectionObserver scroll reveals for a premium feel without sacrificing performance.
-- **Fully Componentized:** Clean architecture separating the Hero, Process, and Studio sections for high maintainability.
+A branded water bottle studio. Pick a bottle, describe the label and preview a design before starting an order.
 
-## Development
+![Prime Water homepage](docs/preview.jpg)
 
-```bash
-# Install dependencies
-npm install
+## Run locally
 
-# Start the development server
-npm run dev
+```sh
+bun install --frozen-lockfile
+bun run dev
 ```
 
-## Structure
-- `src/lib/components/layout/` - Global layout components (Navbar, Footer)
-- `src/lib/components/home/` - Homepage sections (Hero, Process, Studio)
-- `src/routes/` - Main page layouts
+For image generation, copy `.env.example` to `.env` and set `GEMINI_API_KEY` on the server. Keep the key private and set usage limits before hosting.
+
+## Verify
+
+Run `bun run check` and `bun run build`. UI components live in `src/lib/components` and endpoints in `src/routes/api`.
+
+The demo keeps the last 50 saved designs in server memory across all sessions. Each browser can list only its own designs. Restarts clear the store. Use authenticated storage and request limits for production.

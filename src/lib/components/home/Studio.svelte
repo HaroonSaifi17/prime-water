@@ -5,6 +5,7 @@
     let isGenerating = $state(false);
     let previewReady = $state(false);
     let error = $state('');
+    /** @type {string | null} */
     let uploadedLogo = $state(null);
     let fileName = $state('');
     let generatedImage = $state(null);
@@ -114,7 +115,9 @@
         }
     }
 
+    /** @param {Event} event */
     function handleLogoUpload(event) {
+        if (!(event.target instanceof HTMLInputElement)) return;
         const file = event.target.files?.[0];
         if (file) {
             if (file.size > 5 * 1024 * 1024) {
@@ -124,7 +127,7 @@
             fileName = file.name;
             const reader = new FileReader();
             reader.onload = (e) => {
-                uploadedLogo = e.target?.result;
+                uploadedLogo = typeof reader.result === "string" ? reader.result : null;
             };
             reader.readAsDataURL(file);
         }
