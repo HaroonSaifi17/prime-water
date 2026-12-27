@@ -34,9 +34,10 @@
 
         <!-- Mobile Menu Toggle -->
         <button 
-            class="md:hidden relative z-10 p-2 -mr-2 focus:outline-none transition-colors duration-500 {isDarkPage ? 'text-white' : 'text-neutral-600'}" 
+            class="md:hidden relative z-10 p-2 -mr-2 focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors duration-500 {isDarkPage ? 'text-white' : 'text-neutral-600'}"
             onclick={toggleMenu}
             aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
         >
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {#if isMobileMenuOpen}

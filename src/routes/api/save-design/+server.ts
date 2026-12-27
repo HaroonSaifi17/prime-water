@@ -1,40 +1,30 @@
 import { json } from '@sveltejs/kit';
+import type { RequestHandler } from './$types';
 
-// In-memory storage for demo (replace with database in production)
-const savedDesigns = new Map();
+// Ephemeral demo storage. Keep each browser's designs private and bound memory use.
+const designs = new Map<string, { owner: string; data: object }>();
+const cookie = 'design-session';
 
-export async function POST({ request }) {
-    try {
-        const designData = await request.json();
-
-        if (!designData.brandName) {
-            return json({ error: 'Brand name is required' }, { status: 400 });
-        }
-
-        const designId = `design_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        
-        const savedDesign = {
-            id: designId,
-            ...designData,
-            savedAt: new Date().toISOString()
-        };
-
-        savedDesigns.set(designId, savedDesign);
-
-        return json({
-            success: true,
-            designId,
-            message: 'Design saved successfully'
-        });
-
-    } catch (error) {
-        console.error('Save design error:', error);
-        return json({ error: 'Failed to save design' }, { status: 500 });
+export const POST: RequestHandler = async ({ request, cookies }) => {
+    const input = await request.json().catch(() => null);
+    if (typeof input?.brandName !== 'string' || !input.brandName.trim()) {
+        return json({ error: 'Brand name is required' }, { status: 400 });
     }
-}
 
-export async function GET() {
-    return json({
-        designs: Array.from(savedDesigns.values())
-    });
-}
+    const owner = cookies.get(cookie) || crypto.randomUUID();
+    cookies.set(cookie, owner, { path: '/api/save-design', sameSite: 'strict', httpOnly: true });
+    const designId = `design_${crypto.randomUUID()}`;
+    const data = { ...input, id: designId, savedAt: new Date().toISOString() };
+    const oldest = designs.keys().next().value;
+    if (designs.size >= 50 && oldest) designs.delete(oldest);
+    designs.set(designId, { owner, data });
+    return json({ success: true, designId, message: 'Design saved successfully' });
+};
+
+export const GET: RequestHandler = ({ cookies }) => {
+    const owner = cookies.get(cookie);
+    const saved = Array.from(designs.values())
+        .filter(entry => entry.owner === owner)
+        .map(entry => entry.data);
+    return json({ designs: saved }, { headers: { 'Cache-Control': 'private, no-store' } });
+};
